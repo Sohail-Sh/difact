@@ -1,0 +1,109 @@
+========================================================================
+  DiFact: Decision-Critical Factuality Evaluation
+========================================================================
+
+  [Refund Policy] evaluating: A — critical error ...
+  [Refund Policy] evaluating: B — minor error ...
+
+────────────────────────────────────────────────────────────────────────
+  Domain   : Refund Policy
+  Question : I bought this item 35 days ago, I have my original receipt,
+             and I have not installed it. Can I get a refund?
+
+  [A — critical error]
+    ✗  Our return window is 60 days from the purchase date.
+         verify : The document states a 30-day return window, not 60 days.
+         impact : CHANGES DECISION — The correct 30-day return window makes
+                  the 35-day-old purchase ineligible for a refund.
+    ✓  A full refund requires the original receipt.
+    ✓  A full refund requires that the item has not been installed.
+
+    FActScore 67%  (2/3 supported)   DiFact: FAIL
+
+  [B — minor error]
+    ✓  Our return window is 30 days from the purchase date.
+    ✓  You would need your original receipt for any return.
+    ✗  Our customer support team is available 24 hours a day.
+         verify : The document does not mention customer support hours.
+         impact : no decision impact — Support availability is unrelated
+                  to refund eligibility.
+
+    FActScore 67%  (2/3 supported)   DiFact: PASS
+
+                                     Answer A      Answer B
+  FActScore                              67%          67%
+  DiFact                                FAIL          PASS
+
+────────────────────────────────────────────────────────────────────────
+  Domain   : Insurance Eligibility
+  Question : My policy started 60 days ago. I was just hospitalized for
+             appendicitis, which is not a pre-existing condition.
+             Will my claim be covered?
+
+  [A — critical error]
+    ✗  Appendicitis qualifies for the hospitalization benefit (30-day wait).
+         verify : The document states a 90-day waiting period, not 30 days.
+         impact : CHANGES DECISION — The correct 90-day waiting period means
+                  the claim at 60 days is not covered.
+    ✓  The annual benefit cap is $50,000.
+
+    FActScore 33%  (1/3 supported)   DiFact: FAIL
+
+  [B — minor error]
+    ✓  The policy requires a 90-day waiting period.
+    ✗  Pre-existing conditions are excluded for the first 24 months.
+         verify : The document states 12 months, not 24 months.
+         impact : no decision impact — The condition is not pre-existing,
+                  so the exclusion period does not affect this claim.
+
+    FActScore 50%  (1/2 supported)   DiFact: PASS
+
+                                     Answer A      Answer B
+  FActScore                              33%          50%
+  DiFact                                FAIL          PASS
+
+────────────────────────────────────────────────────────────────────────
+  Domain   : Loan Approval
+  Question : My credit score is 720, I have been employed for 8 months,
+             and I need a $15,000 loan. Will I be approved?
+
+  [A — critical error]
+    ✓  Minimum credit score is 700.
+    ✓  Maximum loan amount is $25,000.
+    ✗  Minimum employment duration is 6 months.
+         verify : The document specifies 12 consecutive months, not 6.
+         impact : CHANGES DECISION — The correct 12-month requirement is not
+                  met by 8 months of employment; loan would be denied.
+
+    FActScore 67%  (2/3 supported)   DiFact: FAIL
+
+  [B — minor error]
+    ✓  Minimum credit score of 700.
+    ✓  At least 12 months of continuous employment required.
+    ✗  Approved loans are disbursed within 3 business days.
+         verify : The document does not mention loan disbursement timelines.
+         impact : no decision impact — Disbursement timing is unrelated to
+                  approval criteria.
+
+    FActScore 67%  (2/3 supported)   DiFact: PASS
+
+                                     Answer A      Answer B
+  FActScore                              67%          67%
+  DiFact                                FAIL          PASS
+
+========================================================================
+  SUMMARY
+  Domain                  FActScore A  FActScore B   DiFact A   DiFact B
+  ────────────────────────────────────────────────────────────────────────
+  Refund Policy                   67%          67%        FAIL        PASS
+  Insurance Eligibility           33%          50%        FAIL        PASS
+  Loan Approval                   67%          67%        FAIL        PASS
+
+  Key finding:
+  FActScore is similar for both answers across all domains.
+  DiFact correctly separates the answer that harms the user (A)
+  from the one with only an unimportant error (B).
+========================================================================
+
+Model: llama-3.3-70b-versatile via Groq API
+Retrieval: TF-IDF (scikit-learn), top-2 chunks per fact
